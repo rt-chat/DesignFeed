@@ -83,3 +83,80 @@ https://designfeed-proxy.onrender.com/share
 https://ваш-сервис.onrender.com/health
 ```
 Должен вернуться JSON: `{"ok":true,"webhookConfigured":true}`.
+
+---
+
+## Деплой на Vercel (бесплатно, без кредитной карты)
+
+[Vercel](https://vercel.com) даёт бесплатный лимит на serverless-функции; для плагина его хватает.
+
+### 1. Подключить репо к Vercel
+
+1. Зайдите на [vercel.com](https://vercel.com) и войдите (через GitHub).
+2. **Add New…** → **Project**.
+3. Импортируйте репозиторий **rt-chat/DesignFeed** (или ваш репо с прокси).
+4. **Root Directory:** если прокси лежит в подпапке `designfeed-proxy`, нажмите **Edit** и укажите `designfeed-proxy`. Если в репо в корне только файлы прокси — не меняйте.
+5. **Environment Variables:** добавьте переменную:
+   - **Name:** `WEBHOOK_URL`
+   - **Value:** URL вашего Incoming Webhook (Mattermost/Time или webhook.site для теста).
+6. Нажмите **Deploy**.
+
+### 2. URL для плагина
+
+После деплоя Vercel покажет URL проекта, например:
+```text
+https://designfeed-proxy-xxx.vercel.app
+```
+
+В плагине Figma в поле **Webhook URL** вставьте **именно путь к API**:
+```text
+https://ваш-проект.vercel.app/api/share
+```
+(обязательно `/api/share`, не просто `/share`).
+
+### 3. Проверка
+
+Откройте в браузере:
+```text
+https://ваш-проект.vercel.app/api/share
+```
+С браузера получите 405 (Method Not Allowed) — это нормально, POST от плагина будет обработан.
+
+---
+
+## Деплой на Glitch (бесплатно, без карты)
+
+[Glitch](https://glitch.com) позволяет поднять маленький Node-сервер за пару минут.
+
+### 1. Создать проект
+
+1. Зайдите на [glitch.com](https://glitch.com) и войдите.
+2. **New Project** → **Import from GitHub**.
+3. Укажите репозиторий: `https://github.com/rt-chat/DesignFeed` (или ваш).
+4. Если прокси в подпапке: после импорта в Glitch откройте **Tools** → **Import and Export** → **Import from GitHub** и при необходимости укажите путь к папке с прокси, либо вручную скопируйте в корень проекта файлы: `index.js`, `package.json`, `README.md` (из папки `designfeed-proxy`).
+
+### 2. Указать WEBHOOK_URL
+
+1. В проекте Glitch нажмите **Tools** (слева внизу) → **.env** (или создайте файл `.env`).
+2. Добавьте строку (подставьте свой webhook):
+   ```text
+   WEBHOOK_URL=https://ваш-mattermost-или-time/hooks/xxxx
+   ```
+3. Сохраните. Glitch перезапустит приложение.
+
+### 3. URL для плагина
+
+Вверху страницы проекта Glitch отображается адрес вида:
+```text
+https://название-проекта.glitch.me
+```
+
+В плагине Figma в поле **Webhook URL** вставьте:
+```text
+https://название-проекта.glitch.me/share
+```
+
+### 4. Важно
+
+- На бесплатном плане Glitch может «засыпать» после неактивности; первый запрос после этого иногда идёт 30–60 секунд.
+- Если при импорте в корне репо оказались и плагин, и прокси: в Glitch в корне должны лежать `index.js` и `package.json` прокси. Лишние папки можно не трогать, главное — чтобы при запуске выполнялся `npm start` из папки с прокси. При необходимости в **Settings** укажите **Start Command:** `node index.js` и **Root Directory** оставьте пустым, если `index.js` в корне.
