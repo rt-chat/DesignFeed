@@ -1,0 +1,16 @@
+# Render Blueprint — деплой DesignFeed Proxy
+# После подключения репо укажите в Dashboard переменную WEBHOOK_URL (Mattermost/Time webhook)
+
+services:
+  - type: web
+    name: designfeed-proxy
+    runtime: node
+    plan: free
+
+    buildCommand: npm install
+    startCommand: npm start
+
+    envVars:
+      - key: WEBHOOK_URL
+        sync: false
+        # Значение задаёте вручную в Render Dashboard → Environment (URL вашего Incoming Webhook)
